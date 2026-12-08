@@ -42,8 +42,17 @@ En Eclipse o IntelliJ: *Import → Existing Maven Project* y ejecuta `Principal.
 | `Entidades/Aula.java`, `Ordenador.java` | `entidades/Aula.java`, `Ordenador.java` | **Nada.** Son anotaciones JPA (`jakarta.persistence`) y valen igual. |
 | `Managers/ManagerPrincipal.java` (`SessionFactory` estático, `setup()`, `exit()`) | *(no existe)* | Spring Boot crea y cierra el `EntityManagerFactory` solo. |
 | *(no existe)* | `repositorios/AulaRepository.java`, `OrdenadorRepository.java` | Interfaces vacías que extienden `JpaRepository`. Spring genera la implementación. |
-| `Managers/AulaManager.java`, `OrdenadorManager.java` | `servicios/AulaService.java`, `OrdenadorService.java` | Mismos métodos (`create`, `obtener`, `informacion`, `update`, `delete`), pero usando el repositorio. |
+| `Managers/AulaManager.java`, `OrdenadorManager.java` | `managers/AulaManager.java`, `OrdenadorManager.java` | Mismo nombre y mismos métodos (`create`, `obtener`, `informacion`, `update`, `delete`). Ya no tocan la `Session`: llaman al repositorio. |
 | `Principal.java` (`main`) | `Principal.java` (`@SpringBootApplication` + `CommandLineRunner`) | Hace lo mismo. Además enseña consultas derivadas. |
+
+## ¿Por qué el Manager se divide en Manager + Repository?
+
+En Hibernate, cada Manager hacía dos trabajos:
+
+1. **Acceso a datos**: abrir la `Session`, `save`, `get`, `update`, `delete`, `commit` y `close`. Esa parte pasa al **Repository**, y no hay que programarla.
+2. **Lógica**: crear el aula de ejemplo, comprobar los `null` antes de actualizar, imprimir la información... Esa parte se queda en el **Manager**, que lleva la anotación `@Service`.
+
+> En los proyectos Spring reales a estos Managers se les llama *Services* (`AulaService`). Aquí se mantiene el nombre *Manager* para compararlo con el proyecto original. A Spring le da igual el nombre: solo mira la anotación `@Service`.
 
 ## La diferencia clave en código
 
@@ -75,7 +84,7 @@ Sin escribir ninguna implementación ya tenemos `save`, `saveAll`, `findById`, `
 
 ## Conceptos nuevos que aparecen
 
-- **Inyección de dependencias**: los servicios reciben el repositorio por el constructor. No usamos `new` ni variables `static`.
+- **Inyección de dependencias**: los Managers reciben el repositorio por el constructor. No usamos `new` ni variables `static`.
 - **`@Transactional`**: sustituye a `beginTransaction()` / `commit()` y también hace *rollback* si algo falla. En Hibernate puro había que programarlo a mano.
 - **`Optional`**: `findById` devuelve un `Optional<Aula>`, así que hay que decidir qué hacer si el aula no existe. Con `session.get` recibíamos `null` y el programa fallaba más tarde con un `NullPointerException`.
 - **Consultas derivadas**: `findByMarca`, `findByAulaId`, `countByAulaId`, `findByTipoAndAnnoGreaterThan`... Spring lee el nombre del método y genera la consulta.
@@ -93,7 +102,7 @@ Al portar el código se han arreglado dos fallos de `OrdenadorManager` (buen eje
 
 1. Añade a `OrdenadorRepository` un método que devuelva los portátiles ordenados por año (`findByTipoOrderByAnnoDesc`).
 2. Añade la relación inversa `@OneToMany(mappedBy = "aula")` en `Aula` y muestra los ordenadores de cada aula.
-3. Crea un método en `AulaService` que mueva todos los ordenadores de un aula a otra dentro de una única transacción.
+3. Crea un método en `AulaManager` que mueva todos los ordenadores de un aula a otra dentro de una única transacción.
 4. Haz el mismo método con Hibernate puro en el proyecto original y compara cuántas líneas ocupa cada versión.
 
 ## Versiones

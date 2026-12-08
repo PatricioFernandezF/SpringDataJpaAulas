@@ -16,8 +16,8 @@ import net.springdataclase.entidades.Aula;
 import net.springdataclase.entidades.Ordenador;
 import net.springdataclase.repositorios.AulaRepository;
 import net.springdataclase.repositorios.OrdenadorRepository;
-import net.springdataclase.servicios.AulaService;
-import net.springdataclase.servicios.OrdenadorService;
+import net.springdataclase.managers.AulaManager;
+import net.springdataclase.managers.OrdenadorManager;
 
 /*
  * Los tests usan H2 en memoria (perfil "h2"), así no necesitan MySQL.
@@ -26,8 +26,8 @@ import net.springdataclase.servicios.OrdenadorService;
 @ActiveProfiles("h2")
 class AulasOrdenadoresTest {
 
-	@Autowired AulaService aulaService;
-	@Autowired OrdenadorService ordenadorService;
+	@Autowired AulaManager aulaManager;
+	@Autowired OrdenadorManager ordenadorManager;
 	@Autowired AulaRepository aulaRepository;
 	@Autowired OrdenadorRepository ordenadorRepository;
 
@@ -39,28 +39,28 @@ class AulasOrdenadoresTest {
 
 	@Test
 	void crudAula() {
-		Aula aula = aulaService.create();
-		assertEquals("Aula Taller Primera Planta", aulaService.obtener(aula.getId()).getTituloAula());
+		Aula aula = aulaManager.create();
+		assertEquals("Aula Taller Primera Planta", aulaManager.obtener(aula.getId()).getTituloAula());
 
-		aulaService.update(aula.getId(), "Aula Renombrada", 45);
-		assertEquals(45f, aulaService.obtener(aula.getId()).getMetros());
+		aulaManager.update(aula.getId(), "Aula Renombrada", 45);
+		assertEquals(45f, aulaManager.obtener(aula.getId()).getMetros());
 
-		aulaService.delete(aula.getId());
+		aulaManager.delete(aula.getId());
 		assertFalse(aulaRepository.existsById(aula.getId()));
-		assertThrows(IllegalArgumentException.class, () -> aulaService.obtener(aula.getId()));
+		assertThrows(IllegalArgumentException.class, () -> aulaManager.obtener(aula.getId()));
 	}
 
 	@Test
 	void ordenadoresAsignadosAlAula() {
-		Aula aula = aulaService.create();
-		Aula otra = aulaService.create("Aula 2", 80);
+		Aula aula = aulaManager.create();
+		Aula otra = aulaManager.create("Aula 2", 80);
 
 		List<Ordenador> creados = ordenadorRepository.saveAll(List.of(
 				new Ordenador("Acer", 2005, "Sobremesa"),
 				new Ordenador("Lenovo", 2022, "Sobremesa"),
 				new Ordenador("HP", 2020, "Portatil")));
-		creados.forEach(o -> ordenadorService.setAula(o.getId(), aula.getId()));
-		ordenadorService.setAula(creados.get(2).getId(), otra.getId());
+		creados.forEach(o -> ordenadorManager.setAula(o.getId(), aula.getId()));
+		ordenadorManager.setAula(creados.get(2).getId(), otra.getId());
 
 		assertEquals(2, ordenadorRepository.countByAulaId(aula.getId()));
 		assertEquals(1, ordenadorRepository.findByAulaId(otra.getId()).size());
@@ -69,7 +69,7 @@ class AulasOrdenadoresTest {
 		assertEquals(1, aulaRepository.findByMetrosGreaterThan(50).size());
 		assertEquals("Lenovo", ordenadorRepository.buscarPorTituloDeAula("Aula Taller Primera Planta").get(0).getMarca());
 
-		Ordenador hp = ordenadorService.update(creados.get(2).getId(), null, "Portatil gaming", 2023);
+		Ordenador hp = ordenadorManager.update(creados.get(2).getId(), null, "Portatil gaming", 2023);
 		assertEquals("HP", hp.getMarca());
 		assertEquals("Portatil gaming", hp.getTipo());
 	}

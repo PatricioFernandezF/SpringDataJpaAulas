@@ -1,4 +1,4 @@
-package net.springdataclase.servicios;
+package net.springdataclase.managers;
 
 import java.util.List;
 
@@ -10,17 +10,17 @@ import net.springdataclase.entidades.Ordenador;
 import net.springdataclase.repositorios.OrdenadorRepository;
 
 /*
- * Equivale al OrdenadorManager del proyecto Hibernate.
+ * Equivale al OrdenadorManager del proyecto Hibernate (mismo nombre y mismos métodos).
  */
 @Service
-public class OrdenadorService {
+public class OrdenadorManager {
 
 	private final OrdenadorRepository ordenadorRepository;
-	private final AulaService aulaService;
+	private final AulaManager aulaManager;
 
-	public OrdenadorService(OrdenadorRepository ordenadorRepository, AulaService aulaService) {
+	public OrdenadorManager(OrdenadorRepository ordenadorRepository, AulaManager aulaManager) {
 		this.ordenadorRepository = ordenadorRepository;
-		this.aulaService = aulaService;
+		this.aulaManager = aulaManager;
 	}
 
 	@Transactional
@@ -46,7 +46,7 @@ public class OrdenadorService {
 	@Transactional
 	public Ordenador setAula(long idOr, long idAul) {
 		Ordenador ordenador = obtener(idOr);
-		Aula aula = aulaService.obtener(idAul);
+		Aula aula = aulaManager.obtener(idAul);
 		ordenador.setAula(aula);
 		return ordenadorRepository.save(ordenador);
 	}

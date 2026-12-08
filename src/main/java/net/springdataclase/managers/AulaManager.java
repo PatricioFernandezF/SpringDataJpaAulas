@@ -1,4 +1,4 @@
-package net.springdataclase.servicios;
+package net.springdataclase.managers;
 
 import java.util.List;
 
@@ -9,19 +9,23 @@ import net.springdataclase.entidades.Aula;
 import net.springdataclase.repositorios.AulaRepository;
 
 /*
- * Equivale al AulaManager del proyecto Hibernate.
+ * Equivale al AulaManager del proyecto Hibernate (mismo nombre y mismos métodos).
+ *
+ * La anotación @Service le dice a Spring que cree un objeto de esta clase y lo
+ * inyecte donde haga falta. En Spring a estas clases se les suele llamar "Service";
+ * aquí mantenemos "Manager" para compararlo con el proyecto Hibernate.
  *
  * Hibernate puro:  openSession() -> beginTransaction() -> save() -> commit() -> close()
  * Spring Data JPA: aulaRepository.save(aula)   (la transacción y la sesión las gestiona Spring)
  */
 @Service
-public class AulaService {
+public class AulaManager {
 
 	private final AulaRepository aulaRepository;
 
 	// Inyección de dependencias por constructor: Spring nos pasa el repositorio.
 	// Ya no hace falta una clase ManagerPrincipal con un SessionFactory estático.
-	public AulaService(AulaRepository aulaRepository) {
+	public AulaManager(AulaRepository aulaRepository) {
 		this.aulaRepository = aulaRepository;
 	}
 

@@ -8,8 +8,8 @@ import org.springframework.context.annotation.Bean;
 
 import net.springdataclase.repositorios.AulaRepository;
 import net.springdataclase.repositorios.OrdenadorRepository;
-import net.springdataclase.servicios.AulaService;
-import net.springdataclase.servicios.OrdenadorService;
+import net.springdataclase.managers.AulaManager;
+import net.springdataclase.managers.OrdenadorManager;
 
 /*
  * Equivale al Principal.java del proyecto Hibernate.
@@ -28,7 +28,7 @@ public class Principal {
 	// Lo que había en el main() de Hibernate. Se ejecuta al arrancar.
 	@Bean
 	@ConditionalOnProperty(name = "app.demo.enabled", havingValue = "true", matchIfMissing = true)
-	CommandLineRunner demo(AulaService manageraula, OrdenadorService managerordenador,
+	CommandLineRunner demo(AulaManager manageraula, OrdenadorManager managerordenador,
 			AulaRepository aulaRepository, OrdenadorRepository ordenadorRepository) {
 		return args -> {
 			System.out.println("\n===== MISMO EJEMPLO QUE EN HIBERNATE =====");
